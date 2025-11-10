@@ -9,7 +9,8 @@ import {
   FileText,
   Settings,
   BarChart3,
-  Home
+  Home,
+  DollarSign
 } from "lucide-react"
 
 const sidebarLinks = [
@@ -22,6 +23,11 @@ const sidebarLinks = [
     href: "/dashboard/usuarios",
     label: "Usuarios",
     icon: Users,
+  },
+  {
+    href: "/dashboard/honorarios",
+    label: "Honorarios",
+    icon: DollarSign,
   },
   {
     href: "/dashboard/reportes",
