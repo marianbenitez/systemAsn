@@ -19,21 +19,15 @@ import {
 import {
   DollarSign,
   Calendar,
-  Building2,
-  User,
-  Home,
-  Heart,
-  GraduationCap,
   FileSearch,
-  TestTube,
-  Package,
-  Scale,
-  ClipboardList,
-  MessageSquare,
   Edit,
-  Loader2
+  Loader2,
+  Plus,
+  Trash2,
+  Settings
 } from "lucide-react"
 import { useSession } from "next-auth/react"
+import { Textarea } from "@/components/ui/textarea"
 
 // Función para formatear moneda
 const formatCurrency = (amount: number) => {
@@ -57,6 +51,7 @@ interface ActividadProps {
   monto_mensual_estimativo?: number
   notas?: string[]
   onEdit?: () => void
+  onDelete?: () => void
   canEdit?: boolean
 }
 
@@ -71,21 +66,36 @@ function ActividadItem({
   monto_mensual_estimativo,
   notas,
   onEdit,
+  onDelete,
   canEdit
 }: ActividadProps) {
   return (
     <div className="border rounded-lg p-4 space-y-2 relative">
-      {canEdit && onEdit && (
-        <Button
-          variant="ghost"
-          size="icon"
-          className="absolute top-2 right-2 h-8 w-8"
-          onClick={onEdit}
-        >
-          <Edit className="h-4 w-4" />
-        </Button>
+      {canEdit && (
+        <div className="absolute top-2 right-2 flex gap-1">
+          {onEdit && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8"
+              onClick={onEdit}
+            >
+              <Edit className="h-4 w-4" />
+            </Button>
+          )}
+          {onDelete && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 text-destructive"
+              onClick={onDelete}
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
       )}
-      <div className="flex justify-between items-start gap-4 pr-10">
+      <div className="flex justify-between items-start gap-4 pr-20">
         <div className="flex-1">
           <p className="font-medium text-sm">{descripcion}</p>
           {notas && notas.length > 0 && (
@@ -141,10 +151,15 @@ export default function HonorariosPage() {
   const [loading, setLoading] = useState(true)
   const [editingMetadata, setEditingMetadata] = useState(false)
   const [editingActividad, setEditingActividad] = useState<any>(null)
-  const [newValorAsmenut, setNewValorAsmenut] = useState("")
+  const [editingArea, setEditingArea] = useState<any>(null)
+  const [creatingActividad, setCreatingActividad] = useState(false)
+  const [selectedAreaId, setSelectedAreaId] = useState<string>("")
+  const [metadataForm, setMetadataForm] = useState<any>({})
+  const [actividadForm, setActividadForm] = useState<any>({})
+  const [newActividadForm, setNewActividadForm] = useState<any>({})
   const [saving, setSaving] = useState(false)
 
-  const isAdmin = session?.user?.role === 'admin'
+  const isAdmin = session?.user?.role === 'admin' || session?.user?.role === 'superadmin'
 
   useEffect(() => {
     fetchHonorarios()
@@ -164,29 +179,44 @@ export default function HonorariosPage() {
     }
   }
 
-  const handleUpdateMetadata = async () => {
-    if (!newValorAsmenut) return
+  const handleEditMetadata = () => {
+    setMetadataForm({
+      valorAsmenut: data.metadata.valor_asmenut,
+      fechaVigencia: new Date(data.metadata.fecha_vigencia).toISOString().split('T')[0],
+      entidad: data.metadata.entidad,
+      tipoDocumento: data.metadata.tipo_documento,
+      periodoActualizacion: data.metadata.periodo_actualizacion,
+      moneda: data.metadata.moneda
+    })
+    setEditingMetadata(true)
+  }
 
+  const handleUpdateMetadata = async () => {
     setSaving(true)
     try {
       const response = await fetch('/api/honorarios', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          valorAsmenut: parseInt(newValorAsmenut)
-        })
+        body: JSON.stringify(metadataForm)
       })
 
       if (response.ok) {
         await fetchHonorarios()
         setEditingMetadata(false)
-        setNewValorAsmenut("")
       }
     } catch (error) {
       console.error('Error al actualizar metadata:', error)
     } finally {
       setSaving(false)
     }
+  }
+
+  const handleEditActividad = (actividad: any, areaId: string) => {
+    setActividadForm({
+      ...actividad,
+      areaId
+    })
+    setEditingActividad(actividad)
   }
 
   const handleUpdateActividad = async () => {
@@ -198,7 +228,10 @@ export default function HonorariosPage() {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          unidadesAsmenut: parseInt(editingActividad.unidades_asmenut)
+          descripcion: actividadForm.descripcion,
+          unidadesAsmenut: parseInt(actividadForm.unidades_asmenut),
+          codigo: actividadForm.codigo,
+          notas: actividadForm.notas
         })
       })
 
@@ -208,6 +241,65 @@ export default function HonorariosPage() {
       }
     } catch (error) {
       console.error('Error al actualizar actividad:', error)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleDeleteActividad = async (actividadId: string) => {
+    if (!confirm('¿Estás seguro de que deseas desactivar esta actividad?')) return
+
+    setSaving(true)
+    try {
+      const response = await fetch(`/api/honorarios/actividad/${actividadId}`, {
+        method: 'DELETE'
+      })
+
+      if (response.ok) {
+        await fetchHonorarios()
+      }
+    } catch (error) {
+      console.error('Error al desactivar actividad:', error)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleCreateActividad = () => {
+    setNewActividadForm({
+      areaId: selectedAreaId,
+      codigo: '',
+      descripcion: '',
+      unidadesAsmenut: 0,
+      subseccion: '',
+      notas: []
+    })
+    setCreatingActividad(true)
+  }
+
+  const handleSaveNewActividad = async () => {
+    setSaving(true)
+    try {
+      const response = await fetch('/api/honorarios/actividad', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          areaId: newActividadForm.areaId,
+          codigo: newActividadForm.codigo,
+          descripcion: newActividadForm.descripcion,
+          unidadesAsmenut: parseInt(newActividadForm.unidadesAsmenut),
+          subseccion: newActividadForm.subseccion || null,
+          notas: newActividadForm.notas.length > 0 ? newActividadForm.notas : null
+        })
+      })
+
+      if (response.ok) {
+        await fetchHonorarios()
+        setCreatingActividad(false)
+        setNewActividadForm({})
+      }
+    } catch (error) {
+      console.error('Error al crear actividad:', error)
     } finally {
       setSaving(false)
     }
@@ -234,11 +326,19 @@ export default function HonorariosPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Nomenclador de Honorarios</h1>
-        <p className="text-muted-foreground mt-2">
-          {metadata.tipo_documento} - {metadata.entidad}
-        </p>
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Nomenclador de Honorarios</h1>
+          <p className="text-muted-foreground mt-2">
+            {metadata.tipo_documento} - {metadata.entidad}
+          </p>
+        </div>
+        {isAdmin && (
+          <Button onClick={handleEditMetadata} variant="outline">
+            <Settings className="h-4 w-4 mr-2" />
+            Editar Nomenclador
+          </Button>
+        )}
       </div>
 
       {/* Metadata Cards */}
@@ -246,22 +346,7 @@ export default function HonorariosPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Valor ASMENUT</CardTitle>
-            <div className="flex gap-2">
-              <DollarSign className="h-4 w-4 text-muted-foreground" />
-              {isAdmin && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-4 w-4 p-0"
-                  onClick={() => {
-                    setNewValorAsmenut(metadata.valor_asmenut.toString())
-                    setEditingMetadata(true)
-                  }}
-                >
-                  <Edit className="h-3 w-3" />
-                </Button>
-              )}
-            </div>
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{formatCurrency(metadata.valor_asmenut)}</div>
@@ -281,7 +366,7 @@ export default function HonorariosPage() {
                 year: 'numeric'
               })}
             </div>
-            <p className="text-xs text-muted-foreground mt-1">Actualización trimestral</p>
+            <p className="text-xs text-muted-foreground mt-1">{metadata.periodo_actualizacion}</p>
           </CardContent>
         </Card>
 
@@ -325,12 +410,26 @@ export default function HonorariosPage() {
 
       {/* Áreas de Actividad */}
       <Card>
-        <CardHeader>
-          <CardTitle>Áreas de Actividad Profesional</CardTitle>
-          <CardDescription>Honorarios mínimos por tipo de actividad</CardDescription>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <div>
+            <CardTitle>Áreas de Actividad Profesional</CardTitle>
+            <CardDescription>Honorarios mínimos por tipo de actividad</CardDescription>
+          </div>
+          {isAdmin && selectedAreaId && (
+            <Button onClick={handleCreateActividad} size="sm">
+              <Plus className="h-4 w-4 mr-2" />
+              Nueva Actividad
+            </Button>
+          )}
         </CardHeader>
         <CardContent>
-          <Tabs defaultValue={Object.keys(areas)[0]} className="w-full">
+          <Tabs defaultValue={Object.keys(areas)[0]} className="w-full" onValueChange={(value) => {
+            // Encontrar el areaId correspondiente al código
+            const area = Object.entries(areas).find(([codigo]) => codigo === value)
+            if (area) {
+              setSelectedAreaId(area[1]._id)
+            }
+          }}>
             <TabsList className="grid w-full grid-cols-2 lg:grid-cols-4 h-auto gap-2">
               {Object.entries(areas).slice(0, 8).map(([codigo, area]: [string, any]) => (
                 <TabsTrigger key={codigo} value={codigo} className="text-xs">
@@ -353,7 +452,8 @@ export default function HonorariosPage() {
                           id={actividad._id}
                           {...actividad}
                           canEdit={isAdmin}
-                          onEdit={() => setEditingActividad({ ...actividad, codigo: actCodigo })}
+                          onEdit={() => handleEditActividad({ ...actividad, codigo: actCodigo }, area._id)}
+                          onDelete={() => handleDeleteActividad(actividad._id)}
                         />
                       ))}
                     </div>
@@ -370,7 +470,8 @@ export default function HonorariosPage() {
                             id={actividad._id}
                             {...actividad}
                             canEdit={isAdmin}
-                            onEdit={() => setEditingActividad({ ...actividad, codigo: actCodigo })}
+                            onEdit={() => handleEditActividad({ ...actividad, codigo: actCodigo }, area._id)}
+                            onDelete={() => handleDeleteActividad(actividad._id)}
                           />
                         ))}
                       </div>
@@ -408,24 +509,66 @@ export default function HonorariosPage() {
         </Card>
       )}
 
-      {/* Dialog para editar metadata */}
+      {/* Dialog para editar metadata completa */}
       <Dialog open={editingMetadata} onOpenChange={setEditingMetadata}>
-        <DialogContent>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Actualizar Valor ASMENUT</DialogTitle>
+            <DialogTitle>Editar Nomenclador</DialogTitle>
             <DialogDescription>
-              Modifica el valor base de ASMENUT. Esto recalculará automáticamente todos los montos.
+              Modifica la información general del nomenclador de honorarios
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="valorAsmenut">Valor ASMENUT</Label>
+                <Input
+                  id="valorAsmenut"
+                  type="number"
+                  value={metadataForm.valorAsmenut || ''}
+                  onChange={(e) => setMetadataForm({ ...metadataForm, valorAsmenut: parseInt(e.target.value) })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="fechaVigencia">Fecha de Vigencia</Label>
+                <Input
+                  id="fechaVigencia"
+                  type="date"
+                  value={metadataForm.fechaVigencia || ''}
+                  onChange={(e) => setMetadataForm({ ...metadataForm, fechaVigencia: e.target.value })}
+                />
+              </div>
+            </div>
             <div className="space-y-2">
-              <Label htmlFor="valor">Nuevo Valor ASMENUT</Label>
+              <Label htmlFor="entidad">Entidad</Label>
               <Input
-                id="valor"
-                type="number"
-                value={newValorAsmenut}
-                onChange={(e) => setNewValorAsmenut(e.target.value)}
-                placeholder="5000"
+                id="entidad"
+                value={metadataForm.entidad || ''}
+                onChange={(e) => setMetadataForm({ ...metadataForm, entidad: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="tipoDocumento">Tipo de Documento</Label>
+              <Input
+                id="tipoDocumento"
+                value={metadataForm.tipoDocumento || ''}
+                onChange={(e) => setMetadataForm({ ...metadataForm, tipoDocumento: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="periodoActualizacion">Período de Actualización</Label>
+              <Input
+                id="periodoActualizacion"
+                value={metadataForm.periodoActualizacion || ''}
+                onChange={(e) => setMetadataForm({ ...metadataForm, periodoActualizacion: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="moneda">Moneda</Label>
+              <Input
+                id="moneda"
+                value={metadataForm.moneda || ''}
+                onChange={(e) => setMetadataForm({ ...metadataForm, moneda: e.target.value })}
               />
             </div>
           </div>
@@ -440,7 +583,7 @@ export default function HonorariosPage() {
                   Guardando...
                 </>
               ) : (
-                'Guardar'
+                'Guardar Cambios'
               )}
             </Button>
           </DialogFooter>
@@ -449,29 +592,49 @@ export default function HonorariosPage() {
 
       {/* Dialog para editar actividad */}
       <Dialog open={!!editingActividad} onOpenChange={() => setEditingActividad(null)}>
-        <DialogContent>
+        <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Editar Actividad</DialogTitle>
             <DialogDescription>
-              Modifica las unidades ASMENUT de esta actividad.
+              Modifica la información de la actividad
             </DialogDescription>
           </DialogHeader>
           {editingActividad && (
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label>Descripción</Label>
-                <p className="text-sm text-muted-foreground">{editingActividad.descripcion}</p>
+                <Label htmlFor="codigo">Código</Label>
+                <Input
+                  id="codigo"
+                  value={actividadForm.codigo || ''}
+                  onChange={(e) => setActividadForm({ ...actividadForm, codigo: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="descripcion">Descripción</Label>
+                <Textarea
+                  id="descripcion"
+                  value={actividadForm.descripcion || ''}
+                  onChange={(e) => setActividadForm({ ...actividadForm, descripcion: e.target.value })}
+                  rows={3}
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="unidades">Unidades ASMENUT</Label>
                 <Input
                   id="unidades"
                   type="number"
-                  value={editingActividad.unidades_asmenut}
-                  onChange={(e) => setEditingActividad({
-                    ...editingActividad,
-                    unidades_asmenut: e.target.value
-                  })}
+                  value={actividadForm.unidades_asmenut || ''}
+                  onChange={(e) => setActividadForm({ ...actividadForm, unidades_asmenut: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="notas">Notas (una por línea)</Label>
+                <Textarea
+                  id="notas"
+                  value={Array.isArray(actividadForm.notas) ? actividadForm.notas.join('\n') : ''}
+                  onChange={(e) => setActividadForm({ ...actividadForm, notas: e.target.value.split('\n').filter((n: string) => n.trim()) })}
+                  rows={4}
+                  placeholder="Nota 1&#10;Nota 2&#10;Nota 3"
                 />
               </div>
             </div>
@@ -488,6 +651,83 @@ export default function HonorariosPage() {
                 </>
               ) : (
                 'Guardar'
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialog para crear nueva actividad */}
+      <Dialog open={creatingActividad} onOpenChange={setCreatingActividad}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Crear Nueva Actividad</DialogTitle>
+            <DialogDescription>
+              Agrega una nueva actividad al nomenclador
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="newCodigo">Código *</Label>
+              <Input
+                id="newCodigo"
+                value={newActividadForm.codigo || ''}
+                onChange={(e) => setNewActividadForm({ ...newActividadForm, codigo: e.target.value })}
+                placeholder="ej: consulta_especial"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="newDescripcion">Descripción *</Label>
+              <Textarea
+                id="newDescripcion"
+                value={newActividadForm.descripcion || ''}
+                onChange={(e) => setNewActividadForm({ ...newActividadForm, descripcion: e.target.value })}
+                rows={3}
+                placeholder="Descripción detallada de la actividad"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="newUnidades">Unidades ASMENUT *</Label>
+              <Input
+                id="newUnidades"
+                type="number"
+                value={newActividadForm.unidadesAsmenut || ''}
+                onChange={(e) => setNewActividadForm({ ...newActividadForm, unidadesAsmenut: e.target.value })}
+                placeholder="5"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="newSubseccion">Subsección (opcional)</Label>
+              <Input
+                id="newSubseccion"
+                value={newActividadForm.subseccion || ''}
+                onChange={(e) => setNewActividadForm({ ...newActividadForm, subseccion: e.target.value })}
+                placeholder="ej: Gestión de Servicios"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="newNotas">Notas (una por línea, opcional)</Label>
+              <Textarea
+                id="newNotas"
+                value={Array.isArray(newActividadForm.notas) ? newActividadForm.notas.join('\n') : ''}
+                onChange={(e) => setNewActividadForm({ ...newActividadForm, notas: e.target.value.split('\n').filter((n: string) => n.trim()) })}
+                rows={4}
+                placeholder="Nota 1&#10;Nota 2&#10;Nota 3"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCreatingActividad(false)}>
+              Cancelar
+            </Button>
+            <Button onClick={handleSaveNewActividad} disabled={saving || !newActividadForm.codigo || !newActividadForm.descripcion || !newActividadForm.unidadesAsmenut}>
+              {saving ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Creando...
+                </>
+              ) : (
+                'Crear Actividad'
               )}
             </Button>
           </DialogFooter>

@@ -11,7 +11,7 @@ export async function PUT(
   try {
     const session = await getServerSession(authOptions)
 
-    if (!session || session.user?.role !== 'admin') {
+    if (!session || (session.user?.role !== 'admin' && session.user?.role !== 'superadmin')) {
       return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
     }
 
@@ -24,22 +24,51 @@ export async function PUT(
       montoDia,
       montoMensual,
       montoMensualEstimativo,
-      notas
+      notas,
+      subseccion,
+      codigo
     } = body
+
+    // Obtener el valor ASMENUT actual para recalcular montos
+    const nomenclador = await prisma.honorariosNomenclador.findFirst({
+      where: { activo: true }
+    })
+
+    if (!nomenclador) {
+      return NextResponse.json({ error: 'No hay nomenclador activo' }, { status: 404 })
+    }
+
+    const updateData: any = {
+      updatedAt: new Date()
+    }
+
+    if (descripcion !== undefined) updateData.descripcion = descripcion
+    if (codigo !== undefined) updateData.codigo = codigo
+    if (subseccion !== undefined) updateData.subseccion = subseccion
+    if (notas !== undefined) updateData.notas = notas
+
+    // Si se actualizan las unidades ASMENUT, recalcular montos
+    if (unidadesAsmenut !== undefined) {
+      updateData.unidadesAsmenut = unidadesAsmenut
+
+      // Recalcular montos basados en el nuevo valor de unidades ASMENUT
+      if (montoTotal !== null) updateData.montoTotal = unidadesAsmenut * nomenclador.valorAsmenut
+      if (montoHora !== null) updateData.montoHora = Math.round(unidadesAsmenut * nomenclador.valorAsmenut)
+      if (montoDia !== null) updateData.montoDia = Math.round(unidadesAsmenut * nomenclador.valorAsmenut)
+      if (montoMensual !== null) updateData.montoMensual = Math.round(unidadesAsmenut * nomenclador.valorAsmenut)
+      if (montoMensualEstimativo !== null) updateData.montoMensualEstimativo = Math.round(unidadesAsmenut * nomenclador.valorAsmenut)
+    }
+
+    // Permitir actualización manual de montos específicos
+    if (montoTotal !== undefined && unidadesAsmenut === undefined) updateData.montoTotal = montoTotal
+    if (montoHora !== undefined && unidadesAsmenut === undefined) updateData.montoHora = montoHora
+    if (montoDia !== undefined && unidadesAsmenut === undefined) updateData.montoDia = montoDia
+    if (montoMensual !== undefined && unidadesAsmenut === undefined) updateData.montoMensual = montoMensual
+    if (montoMensualEstimativo !== undefined && unidadesAsmenut === undefined) updateData.montoMensualEstimativo = montoMensualEstimativo
 
     const actividad = await prisma.honorariosActividad.update({
       where: { id: params.id },
-      data: {
-        ...(descripcion !== undefined && { descripcion }),
-        ...(unidadesAsmenut !== undefined && { unidadesAsmenut }),
-        ...(montoTotal !== undefined && { montoTotal }),
-        ...(montoHora !== undefined && { montoHora }),
-        ...(montoDia !== undefined && { montoDia }),
-        ...(montoMensual !== undefined && { montoMensual }),
-        ...(montoMensualEstimativo !== undefined && { montoMensualEstimativo }),
-        ...(notas !== undefined && { notas }),
-        updatedAt: new Date()
-      }
+      data: updateData
     })
 
     return NextResponse.json(actividad)
@@ -60,7 +89,7 @@ export async function DELETE(
   try {
     const session = await getServerSession(authOptions)
 
-    if (!session || session.user?.role !== 'admin') {
+    if (!session || (session.user?.role !== 'admin' && session.user?.role !== 'superadmin')) {
       return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
     }
 

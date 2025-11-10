@@ -138,12 +138,19 @@ export async function PUT(request: Request) {
   try {
     const session = await getServerSession(authOptions)
 
-    if (!session || session.user?.role !== 'admin') {
+    if (!session || (session.user?.role !== 'admin' && session.user?.role !== 'superadmin')) {
       return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
     }
 
     const body = await request.json()
-    const { valorAsmenut, fechaVigencia } = body
+    const {
+      valorAsmenut,
+      fechaVigencia,
+      entidad,
+      tipoDocumento,
+      periodoActualizacion,
+      moneda
+    } = body
 
     // Obtener el nomenclador activo
     const nomenclador = await prisma.honorariosNomenclador.findFirst({
@@ -154,31 +161,38 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: 'No hay nomenclador activo' }, { status: 404 })
     }
 
+    // Construir objeto de actualización
+    const updateData: any = {
+      updatedAt: new Date()
+    }
+
+    if (valorAsmenut !== undefined) updateData.valorAsmenut = valorAsmenut
+    if (fechaVigencia !== undefined) updateData.fechaVigencia = new Date(fechaVigencia)
+    if (entidad !== undefined) updateData.entidad = entidad
+    if (tipoDocumento !== undefined) updateData.tipoDocumento = tipoDocumento
+    if (periodoActualizacion !== undefined) updateData.periodoActualizacion = periodoActualizacion
+    if (moneda !== undefined) updateData.moneda = moneda
+
     // Actualizar el nomenclador
     const updated = await prisma.honorariosNomenclador.update({
       where: { id: nomenclador.id },
-      data: {
-        valorAsmenut: valorAsmenut || nomenclador.valorAsmenut,
-        fechaVigencia: fechaVigencia ? new Date(fechaVigencia) : nomenclador.fechaVigencia,
-        updatedAt: new Date()
-      }
+      data: updateData
     })
 
     // Si cambió el valor ASMENUT, recalcular todos los montos
     if (valorAsmenut && valorAsmenut !== nomenclador.valorAsmenut) {
       const actividades = await prisma.honorariosActividad.findMany()
+      const ratio = valorAsmenut / nomenclador.valorAsmenut
 
       for (const act of actividades) {
-        const nuevoMontoTotal = act.unidadesAsmenut * valorAsmenut
-
         await prisma.honorariosActividad.update({
           where: { id: act.id },
           data: {
-            montoTotal: act.montoTotal ? nuevoMontoTotal : null,
-            montoHora: act.montoHora ? Math.round(nuevoMontoTotal / (act.montoHora / (act.unidadesAsmenut * nomenclador.valorAsmenut))) : null,
-            montoDia: act.montoDia ? Math.round(nuevoMontoTotal / (act.montoDia / (act.unidadesAsmenut * nomenclador.valorAsmenut))) : null,
-            montoMensual: act.montoMensual ? Math.round(nuevoMontoTotal / (act.montoMensual / (act.unidadesAsmenut * nomenclador.valorAsmenut))) : null,
-            montoMensualEstimativo: act.montoMensualEstimativo ? Math.round(nuevoMontoTotal / (act.montoMensualEstimativo / (act.unidadesAsmenut * nomenclador.valorAsmenut))) : null
+            montoTotal: act.montoTotal ? Math.round(act.montoTotal * ratio) : null,
+            montoHora: act.montoHora ? Math.round(act.montoHora * ratio) : null,
+            montoDia: act.montoDia ? Math.round(act.montoDia * ratio) : null,
+            montoMensual: act.montoMensual ? Math.round(act.montoMensual * ratio) : null,
+            montoMensualEstimativo: act.montoMensualEstimativo ? Math.round(act.montoMensualEstimativo * ratio) : null
           }
         })
       }
