@@ -20,6 +20,7 @@ const publicLinks = [
   { href: "/", label: "Inicio" },
   { href: "/conocenos", label: "Conócenos" },
   { href: "/asociate", label: "Asóciate" },
+  { href: "/honorarios", label: "Honorarios" },
   { href: "/beneficios", label: "Beneficios" },
   { href: "/noticias", label: "Noticias" },
   { href: "/contacto", label: "Contacto" },
