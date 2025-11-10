@@ -1,10 +1,21 @@
 "use client"
 
-import { honorariosData } from "@/lib/honorarios-data"
+import { useEffect, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import {
   DollarSign,
   Calendar,
@@ -18,8 +29,11 @@ import {
   Package,
   Scale,
   ClipboardList,
-  MessageSquare
+  MessageSquare,
+  Edit,
+  Loader2
 } from "lucide-react"
+import { useSession } from "next-auth/react"
 
 // Función para formatear moneda
 const formatCurrency = (amount: number) => {
@@ -33,6 +47,7 @@ const formatCurrency = (amount: number) => {
 
 // Componente para mostrar una actividad
 interface ActividadProps {
+  id?: string
   descripcion: string
   unidades_asmenut?: number
   monto_total?: number
@@ -41,9 +56,12 @@ interface ActividadProps {
   monto_mensual?: number
   monto_mensual_estimativo?: number
   notas?: string[]
+  onEdit?: () => void
+  canEdit?: boolean
 }
 
 function ActividadItem({
+  id,
   descripcion,
   unidades_asmenut,
   monto_total,
@@ -51,11 +69,23 @@ function ActividadItem({
   monto_dia,
   monto_mensual,
   monto_mensual_estimativo,
-  notas
+  notas,
+  onEdit,
+  canEdit
 }: ActividadProps) {
   return (
-    <div className="border rounded-lg p-4 space-y-2">
-      <div className="flex justify-between items-start gap-4">
+    <div className="border rounded-lg p-4 space-y-2 relative">
+      {canEdit && onEdit && (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="absolute top-2 right-2 h-8 w-8"
+          onClick={onEdit}
+        >
+          <Edit className="h-4 w-4" />
+        </Button>
+      )}
+      <div className="flex justify-between items-start gap-4 pr-10">
         <div className="flex-1">
           <p className="font-medium text-sm">{descripcion}</p>
           {notas && notas.length > 0 && (
@@ -106,7 +136,100 @@ function ActividadItem({
 }
 
 export default function HonorariosPage() {
-  const { metadata, conceptos, areas } = honorariosData
+  const { data: session } = useSession()
+  const [data, setData] = useState<any>(null)
+  const [loading, setLoading] = useState(true)
+  const [editingMetadata, setEditingMetadata] = useState(false)
+  const [editingActividad, setEditingActividad] = useState<any>(null)
+  const [newValorAsmenut, setNewValorAsmenut] = useState("")
+  const [saving, setSaving] = useState(false)
+
+  const isAdmin = session?.user?.role === 'admin'
+
+  useEffect(() => {
+    fetchHonorarios()
+  }, [])
+
+  const fetchHonorarios = async () => {
+    try {
+      const response = await fetch('/api/honorarios')
+      if (response.ok) {
+        const result = await response.json()
+        setData(result)
+      }
+    } catch (error) {
+      console.error('Error al cargar honorarios:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleUpdateMetadata = async () => {
+    if (!newValorAsmenut) return
+
+    setSaving(true)
+    try {
+      const response = await fetch('/api/honorarios', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          valorAsmenut: parseInt(newValorAsmenut)
+        })
+      })
+
+      if (response.ok) {
+        await fetchHonorarios()
+        setEditingMetadata(false)
+        setNewValorAsmenut("")
+      }
+    } catch (error) {
+      console.error('Error al actualizar metadata:', error)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleUpdateActividad = async () => {
+    if (!editingActividad) return
+
+    setSaving(true)
+    try {
+      const response = await fetch(`/api/honorarios/actividad/${editingActividad._id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          unidadesAsmenut: parseInt(editingActividad.unidades_asmenut)
+        })
+      })
+
+      if (response.ok) {
+        await fetchHonorarios()
+        setEditingActividad(null)
+      }
+    } catch (error) {
+      console.error('Error al actualizar actividad:', error)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    )
+  }
+
+  if (!data) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-muted-foreground">No se pudieron cargar los datos de honorarios</p>
+      </div>
+    )
+  }
+
+  const { metadata, areas } = data
 
   return (
     <div className="space-y-6">
@@ -123,7 +246,22 @@ export default function HonorariosPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Valor ASMENUT</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
+            <div className="flex gap-2">
+              <DollarSign className="h-4 w-4 text-muted-foreground" />
+              {isAdmin && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-4 w-4 p-0"
+                  onClick={() => {
+                    setNewValorAsmenut(metadata.valor_asmenut.toString())
+                    setEditingMetadata(true)
+                  }}
+                >
+                  <Edit className="h-3 w-3" />
+                </Button>
+              )}
+            </div>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{formatCurrency(metadata.valor_asmenut)}</div>
@@ -152,36 +290,38 @@ export default function HonorariosPage() {
             <CardTitle className="text-sm font-medium">Información importante</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground">{conceptos.nota_importante}</p>
+            <p className="text-sm text-muted-foreground">{metadata.conceptos?.nota_importante}</p>
           </CardContent>
         </Card>
       </div>
 
       {/* Conceptos */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Conceptos Generales</CardTitle>
-          <CardDescription>Definiciones y fórmulas de cálculo</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <div>
-            <p className="font-semibold text-sm mb-1">Honorario Mínimo Ético:</p>
-            <p className="text-sm text-muted-foreground">{conceptos.honorario_minimo_etico}</p>
-          </div>
-          <Separator />
-          <div>
-            <p className="font-semibold text-sm mb-1">Unidad ASMENUT:</p>
-            <p className="text-sm text-muted-foreground">{conceptos.unidad_asmenut}</p>
-          </div>
-          <Separator />
-          <div>
-            <p className="font-semibold text-sm mb-1">Fórmula de Cálculo:</p>
-            <p className="text-sm text-muted-foreground font-mono bg-muted px-3 py-2 rounded">
-              {conceptos.formula_calculo}
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+      {metadata.conceptos && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Conceptos Generales</CardTitle>
+            <CardDescription>Definiciones y fórmulas de cálculo</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div>
+              <p className="font-semibold text-sm mb-1">Honorario Mínimo Ético:</p>
+              <p className="text-sm text-muted-foreground">{metadata.conceptos.honorario_minimo_etico}</p>
+            </div>
+            <Separator />
+            <div>
+              <p className="font-semibold text-sm mb-1">Unidad ASMENUT:</p>
+              <p className="text-sm text-muted-foreground">{metadata.conceptos.unidad_asmenut}</p>
+            </div>
+            <Separator />
+            <div>
+              <p className="font-semibold text-sm mb-1">Fórmula de Cálculo:</p>
+              <p className="text-sm text-muted-foreground font-mono bg-muted px-3 py-2 rounded">
+                {metadata.conceptos.formula_calculo}
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Áreas de Actividad */}
       <Card>
@@ -190,303 +330,169 @@ export default function HonorariosPage() {
           <CardDescription>Honorarios mínimos por tipo de actividad</CardDescription>
         </CardHeader>
         <CardContent>
-          <Tabs defaultValue="consultorio_privado" className="w-full">
+          <Tabs defaultValue={Object.keys(areas)[0]} className="w-full">
             <TabsList className="grid w-full grid-cols-2 lg:grid-cols-4 h-auto gap-2">
-              <TabsTrigger value="consultorio_privado" className="text-xs">
-                <User className="h-3 w-3 mr-1" />
-                Consultorio
-              </TabsTrigger>
-              <TabsTrigger value="discapacidad_tca" className="text-xs">
-                <Heart className="h-3 w-3 mr-1" />
-                Discapacidad/TCA
-              </TabsTrigger>
-              <TabsTrigger value="atencion_domicilio" className="text-xs">
-                <Home className="h-3 w-3 mr-1" />
-                Domicilio
-              </TabsTrigger>
-              <TabsTrigger value="instituciones" className="text-xs">
-                <Building2 className="h-3 w-3 mr-1" />
-                Instituciones
-              </TabsTrigger>
-              <TabsTrigger value="docencia" className="text-xs">
-                <GraduationCap className="h-3 w-3 mr-1" />
-                Docencia
-              </TabsTrigger>
-              <TabsTrigger value="investigacion" className="text-xs">
-                <TestTube className="h-3 w-3 mr-1" />
-                Investigación
-              </TabsTrigger>
-              <TabsTrigger value="alimentos" className="text-xs">
-                <Package className="h-3 w-3 mr-1" />
-                Alimentos
-              </TabsTrigger>
-              <TabsTrigger value="otros" className="text-xs">
-                <ClipboardList className="h-3 w-3 mr-1" />
-                Otros
-              </TabsTrigger>
+              {Object.entries(areas).slice(0, 8).map(([codigo, area]: [string, any]) => (
+                <TabsTrigger key={codigo} value={codigo} className="text-xs">
+                  {area.nombre}
+                </TabsTrigger>
+              ))}
             </TabsList>
 
-            {/* Consultorio Privado */}
-            <TabsContent value="consultorio_privado" className="space-y-4 mt-4">
-              <div>
-                <h3 className="font-semibold text-lg mb-4">{areas.consultorio_privado.nombre}</h3>
-                <div className="grid gap-3">
-                  {Object.entries(areas.consultorio_privado.actividades).map(([key, actividad]) => (
-                    <ActividadItem key={key} {...actividad} />
-                  ))}
-                </div>
-              </div>
-            </TabsContent>
+            {Object.entries(areas).map(([codigo, area]: [string, any]) => (
+              <TabsContent key={codigo} value={codigo} className="space-y-4 mt-4">
+                <div>
+                  <h3 className="font-semibold text-lg mb-4">{area.nombre}</h3>
 
-            {/* Discapacidad/TCA */}
-            <TabsContent value="discapacidad_tca" className="space-y-4 mt-4">
-              <div>
-                <h3 className="font-semibold text-lg mb-4">{areas.discapacidad_tca.nombre}</h3>
-                <div className="grid gap-3">
-                  {Object.entries(areas.discapacidad_tca.actividades).map(([key, actividad]) => (
-                    <ActividadItem key={key} {...actividad} />
-                  ))}
-                </div>
-              </div>
-            </TabsContent>
-
-            {/* Atención Domicilio */}
-            <TabsContent value="atencion_domicilio" className="space-y-4 mt-4">
-              <div>
-                <h3 className="font-semibold text-lg mb-4">{areas.atencion_domicilio.nombre}</h3>
-                <div className="grid gap-3">
-                  {Object.entries(areas.atencion_domicilio.actividades).map(([key, actividad]) => (
-                    <ActividadItem key={key} {...actividad} />
-                  ))}
-                </div>
-              </div>
-            </TabsContent>
-
-            {/* Instituciones */}
-            <TabsContent value="instituciones" className="space-y-6 mt-4">
-              {/* Instituciones Privadas */}
-              <div>
-                <h3 className="font-semibold text-lg mb-4">{areas.instituciones_privadas.nombre}</h3>
-                <div className="grid gap-3 mb-6">
-                  {Object.entries(areas.instituciones_privadas.actividades).map(([key, actividad]) => (
-                    <ActividadItem key={key} {...actividad} />
-                  ))}
-                </div>
-
-                {areas.instituciones_privadas.gestion_servicios && (
-                  <>
-                    <h4 className="font-semibold mb-3">Gestión de Servicios</h4>
-                    <div className="grid gap-3">
-                      {Object.entries(areas.instituciones_privadas.gestion_servicios).map(([key, actividad]) => (
-                        <ActividadItem key={key} {...actividad} />
+                  {/* Actividades directas */}
+                  {area.actividades && (
+                    <div className="grid gap-3 mb-6">
+                      {Object.entries(area.actividades).map(([actCodigo, actividad]: [string, any]) => (
+                        <ActividadItem
+                          key={actCodigo}
+                          id={actividad._id}
+                          {...actividad}
+                          canEdit={isAdmin}
+                          onEdit={() => setEditingActividad({ ...actividad, codigo: actCodigo })}
+                        />
                       ))}
                     </div>
-                  </>
-                )}
-              </div>
+                  )}
 
-              <Separator />
-
-              {/* Empresas Industriales */}
-              <div>
-                <h3 className="font-semibold text-lg mb-4">{areas.empresas_industriales.nombre}</h3>
-                <div className="grid gap-3">
-                  {Object.entries(areas.empresas_industriales.actividades).map(([key, actividad]) => (
-                    <ActividadItem key={key} {...actividad} />
-                  ))}
-                </div>
-              </div>
-
-              <Separator />
-
-              {/* Organismos Públicos */}
-              <div>
-                <h3 className="font-semibold text-lg mb-4">{areas.organismos_publicos.nombre}</h3>
-                <div className="grid gap-3 mb-4">
-                  {Object.entries(areas.organismos_publicos.actividades).map(([key, actividad]) => (
-                    <ActividadItem key={key} {...actividad} />
-                  ))}
-                </div>
-
-                {areas.organismos_publicos.incrementos_antiguedad && (
-                  <Card className="bg-muted/50">
-                    <CardHeader>
-                      <CardTitle className="text-sm">Incrementos por Antigüedad</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-2">
-                      {Object.entries(areas.organismos_publicos.incrementos_antiguedad).map(([periodo, incremento]) => (
-                        <div key={periodo} className="flex justify-between text-sm">
-                          <span className="text-muted-foreground">{periodo.replace(/_/g, ' ')}</span>
-                          <span className="font-medium">{incremento}</span>
-                        </div>
-                      ))}
-                    </CardContent>
-                  </Card>
-                )}
-              </div>
-
-              <Separator />
-
-              {/* Instituciones Salud Privadas */}
-              <div>
-                <h3 className="font-semibold text-lg mb-4">{areas.instituciones_salud_privadas.nombre}</h3>
-
-                {areas.instituciones_salud_privadas.subsecciones && Object.entries(areas.instituciones_salud_privadas.subsecciones).map(([subsecKey, subsec]) => (
-                  <div key={subsecKey} className="mb-6">
-                    <h4 className="font-semibold mb-3">{subsec.nombre}</h4>
-                    <div className="grid gap-3 mb-3">
-                      {Object.entries(subsec.actividades).map(([key, actividad]) => (
-                        <ActividadItem key={key} {...actividad} />
-                      ))}
-                    </div>
-                    {subsec.notas && subsec.notas.length > 0 && (
-                      <div className="bg-muted/50 p-3 rounded text-sm">
-                        <p className="font-semibold mb-2">Notas:</p>
-                        <ul className="space-y-1">
-                          {subsec.notas.map((nota, idx) => (
-                            <li key={idx} className="text-muted-foreground">• {nota}</li>
-                          ))}
-                        </ul>
+                  {/* Subsecciones */}
+                  {area.subsecciones && Object.entries(area.subsecciones).map(([subCodigo, subseccion]: [string, any]) => (
+                    <div key={subCodigo} className="mb-6">
+                      <h4 className="font-semibold mb-3">{subseccion.nombre}</h4>
+                      <div className="grid gap-3">
+                        {Object.entries(subseccion.actividades || {}).map(([actCodigo, actividad]: [string, any]) => (
+                          <ActividadItem
+                            key={actCodigo}
+                            id={actividad._id}
+                            {...actividad}
+                            canEdit={isAdmin}
+                            onEdit={() => setEditingActividad({ ...actividad, codigo: actCodigo })}
+                          />
+                        ))}
                       </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </TabsContent>
-
-            {/* Docencia */}
-            <TabsContent value="docencia" className="space-y-4 mt-4">
-              <div>
-                <h3 className="font-semibold text-lg mb-4">{areas.docencia.nombre}</h3>
-                <div className="grid gap-3">
-                  {Object.entries(areas.docencia.actividades).map(([key, actividad]) => (
-                    <ActividadItem key={key} {...actividad} />
-                  ))}
-                </div>
-              </div>
-            </TabsContent>
-
-            {/* Investigación */}
-            <TabsContent value="investigacion" className="space-y-4 mt-4">
-              <div>
-                <h3 className="font-semibold text-lg mb-4">{areas.investigacion.nombre}</h3>
-                <div className="grid gap-3 mb-4">
-                  {Object.entries(areas.investigacion.actividades).map(([key, actividad]) => (
-                    <ActividadItem key={key} {...actividad} />
-                  ))}
-                </div>
-
-                {areas.investigacion.incrementos && (
-                  <Card className="bg-muted/50">
-                    <CardHeader>
-                      <CardTitle className="text-sm">Incrementos Adicionales</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-2">
-                      {Object.entries(areas.investigacion.incrementos).map(([tipo, incremento]) => (
-                        <div key={tipo} className="flex justify-between text-sm">
-                          <span className="text-muted-foreground">{tipo.replace(/_/g, ' ')}</span>
-                          <span className="font-medium">{incremento}</span>
-                        </div>
-                      ))}
-                    </CardContent>
-                  </Card>
-                )}
-              </div>
-            </TabsContent>
-
-            {/* Dirección Técnica de Alimentos */}
-            <TabsContent value="alimentos" className="space-y-6 mt-4">
-              <div>
-                <h3 className="font-semibold text-lg mb-4">{areas.direccion_tecnica_alimentos.nombre}</h3>
-
-                {areas.direccion_tecnica_alimentos.subsecciones && Object.entries(areas.direccion_tecnica_alimentos.subsecciones).map(([subsecKey, subsec]) => (
-                  <div key={subsecKey} className="mb-6">
-                    <h4 className="font-semibold mb-3">{subsec.nombre}</h4>
-                    <div className="grid gap-3">
-                      {Object.entries(subsec.actividades).map(([key, actividad]) => (
-                        <ActividadItem key={key} {...actividad} />
-                      ))}
                     </div>
-                  </div>
-                ))}
-              </div>
-            </TabsContent>
-
-            {/* Otros (Peritajes, Encuestas, Comunicación) */}
-            <TabsContent value="otros" className="space-y-6 mt-4">
-              {/* Peritajes */}
-              <div>
-                <h3 className="font-semibold text-lg mb-4">{areas.peritajes.nombre}</h3>
-                <div className="grid gap-3">
-                  {Object.entries(areas.peritajes.actividades).map(([key, actividad]) => (
-                    <ActividadItem key={key} {...actividad} />
                   ))}
                 </div>
-              </div>
-
-              <Separator />
-
-              {/* Encuestas Alimentarias */}
-              <div>
-                <h3 className="font-semibold text-lg mb-4">{areas.encuestas_alimentarias.nombre}</h3>
-                <div className="grid gap-3 mb-3">
-                  {Object.entries(areas.encuestas_alimentarias.actividades).map(([key, actividad]) => (
-                    <ActividadItem key={key} {...actividad} />
-                  ))}
-                </div>
-                {areas.encuestas_alimentarias.notas && areas.encuestas_alimentarias.notas.length > 0 && (
-                  <div className="bg-muted/50 p-3 rounded text-sm">
-                    <p className="font-semibold mb-2">Notas:</p>
-                    <ul className="space-y-1">
-                      {areas.encuestas_alimentarias.notas.map((nota, idx) => (
-                        <li key={idx} className="text-muted-foreground">• {nota}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-
-              <Separator />
-
-              {/* Comunicación */}
-              <div>
-                <h3 className="font-semibold text-lg mb-4">{areas.comunicacion.nombre}</h3>
-                <div className="grid gap-3">
-                  {Object.entries(areas.comunicacion.actividades).map(([key, actividad]) => (
-                    <ActividadItem key={key} {...actividad} />
-                  ))}
-                </div>
-              </div>
-            </TabsContent>
+              </TabsContent>
+            ))}
           </Tabs>
         </CardContent>
       </Card>
 
       {/* Fuentes */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-sm">Fuentes de Información</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ul className="space-y-2">
-            {metadata.fuentes.map((fuente, idx) => (
-              <li key={idx} className="text-sm text-muted-foreground flex items-center gap-2">
-                <FileSearch className="h-4 w-4" />
-                {fuente.startsWith('http') ? (
-                  <a href={fuente} target="_blank" rel="noopener noreferrer" className="hover:underline text-primary">
-                    {fuente}
-                  </a>
-                ) : (
-                  <span>{fuente}</span>
-                )}
-              </li>
-            ))}
-          </ul>
-          <p className="text-xs text-muted-foreground mt-4">
-            Última extracción: {new Date(metadata.fecha_extraccion).toLocaleDateString('es-AR')}
-          </p>
-        </CardContent>
-      </Card>
+      {metadata.fuentes && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm">Fuentes de Información</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-2">
+              {metadata.fuentes.map((fuente: string, idx: number) => (
+                <li key={idx} className="text-sm text-muted-foreground flex items-center gap-2">
+                  <FileSearch className="h-4 w-4" />
+                  {fuente.startsWith('http') ? (
+                    <a href={fuente} target="_blank" rel="noopener noreferrer" className="hover:underline text-primary">
+                      {fuente}
+                    </a>
+                  ) : (
+                    <span>{fuente}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Dialog para editar metadata */}
+      <Dialog open={editingMetadata} onOpenChange={setEditingMetadata}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Actualizar Valor ASMENUT</DialogTitle>
+            <DialogDescription>
+              Modifica el valor base de ASMENUT. Esto recalculará automáticamente todos los montos.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="valor">Nuevo Valor ASMENUT</Label>
+              <Input
+                id="valor"
+                type="number"
+                value={newValorAsmenut}
+                onChange={(e) => setNewValorAsmenut(e.target.value)}
+                placeholder="5000"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditingMetadata(false)}>
+              Cancelar
+            </Button>
+            <Button onClick={handleUpdateMetadata} disabled={saving}>
+              {saving ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Guardando...
+                </>
+              ) : (
+                'Guardar'
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialog para editar actividad */}
+      <Dialog open={!!editingActividad} onOpenChange={() => setEditingActividad(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Editar Actividad</DialogTitle>
+            <DialogDescription>
+              Modifica las unidades ASMENUT de esta actividad.
+            </DialogDescription>
+          </DialogHeader>
+          {editingActividad && (
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label>Descripción</Label>
+                <p className="text-sm text-muted-foreground">{editingActividad.descripcion}</p>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="unidades">Unidades ASMENUT</Label>
+                <Input
+                  id="unidades"
+                  type="number"
+                  value={editingActividad.unidades_asmenut}
+                  onChange={(e) => setEditingActividad({
+                    ...editingActividad,
+                    unidades_asmenut: e.target.value
+                  })}
+                />
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditingActividad(null)}>
+              Cancelar
+            </Button>
+            <Button onClick={handleUpdateActividad} disabled={saving}>
+              {saving ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Guardando...
+                </>
+              ) : (
+                'Guardar'
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

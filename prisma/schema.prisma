@@ -55,3 +55,64 @@ model VerificationToken {
 
   @@unique([identifier, token])
 }
+
+model HonorariosNomenclador {
+  id                  String   @id @default(cuid())
+  version             String   @unique
+  fechaVigencia       DateTime
+  valorAsmenut        Int
+  moneda              String   @default("ARS")
+  periodoActualizacion String
+  entidad             String
+  tipoDocumento       String
+  activo              Boolean  @default(true)
+  data                Json     // Almacena toda la estructura de areas, conceptos, etc.
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  createdBy           String?
+
+  @@index([activo])
+  @@index([fechaVigencia])
+}
+
+model HonorariosArea {
+  id          String   @id @default(cuid())
+  codigo      String   @unique
+  nombre      String
+  descripcion String?  @db.Text
+  icono       String?
+  orden       Int      @default(0)
+  activo      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  actividades HonorariosActividad[]
+
+  @@index([activo])
+  @@index([orden])
+}
+
+model HonorariosActividad {
+  id                      String   @id @default(cuid())
+  areaId                  String
+  codigo                  String
+  descripcion             String   @db.Text
+  unidadesAsmenut         Int
+  montoTotal              Int?
+  montoHora               Int?
+  montoDia                Int?
+  montoMensual            Int?
+  montoMensualEstimativo  Int?
+  notas                   Json?    // Array de strings
+  subseccion              String?
+  orden                   Int      @default(0)
+  activo                  Boolean  @default(true)
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  area HonorariosArea @relation(fields: [areaId], references: [id], onDelete: Cascade)
+
+  @@unique([areaId, codigo])
+  @@index([activo])
+  @@index([orden])
+}
