@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Mail, Phone, MapPin } from "lucide-react"
+import { Mail, Phone, MapPin, Clock } from "lucide-react"
 
 export default function ContactoPage() {
   return (
@@ -11,7 +11,7 @@ export default function ContactoPage() {
         <div className="mb-12 text-center">
           <h1 className="mb-4 text-4xl font-bold">Contacto</h1>
           <p className="text-lg text-muted-foreground">
-            Estamos aquí para ayudarte. Envíanos un mensaje y te responderemos pronto.
+            Estamos aquí para ayudarte. Envíanos un mensaje o visítanos en nuestra sede.
           </p>
         </div>
 
@@ -21,7 +21,7 @@ export default function ContactoPage() {
               <CardHeader>
                 <CardTitle>Envíanos un mensaje</CardTitle>
                 <CardDescription>
-                  Completa el formulario y nos pondremos en contacto contigo
+                  Completa el formulario y nos pondremos en contacto contigo a la brevedad.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -59,24 +59,26 @@ export default function ContactoPage() {
               <CardHeader>
                 <CardTitle>Información de Contacto</CardTitle>
                 <CardDescription>
-                  Otras formas de ponerte en contacto con nosotros
+                  Canales oficiales de comunicación
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-6">
                 <div className="flex items-start gap-4">
                   <Mail className="mt-1 h-5 w-5 text-primary" />
                   <div>
                     <p className="font-medium">Email</p>
-                    <p className="text-sm text-muted-foreground">info@systemasn.com</p>
-                    <p className="text-sm text-muted-foreground">soporte@systemasn.com</p>
+                    <a href="mailto:asociacionsanjuaninadenutricion@hotmail.com" className="text-sm text-muted-foreground hover:text-primary">
+                      asociacionsanjuaninadenutricion@hotmail.com
+                    </a>
                   </div>
                 </div>
                 <div className="flex items-start gap-4">
                   <Phone className="mt-1 h-5 w-5 text-primary" />
                   <div>
-                    <p className="font-medium">Teléfono</p>
-                    <p className="text-sm text-muted-foreground">+1 234 567 890</p>
-                    <p className="text-sm text-muted-foreground">Lun - Vie: 9:00 AM - 6:00 PM</p>
+                    <p className="font-medium">WhatsApp</p>
+                    <a href="https://wa.me/5492644557387" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-primary">
+                      +54 9 264 455-7387
+                    </a>
                   </div>
                 </div>
                 <div className="flex items-start gap-4">
@@ -84,8 +86,8 @@ export default function ContactoPage() {
                   <div>
                     <p className="font-medium">Dirección</p>
                     <p className="text-sm text-muted-foreground">
-                      Calle Principal 123<br />
-                      Ciudad, País 12345
+                      Rivadavia 816 oeste.<br />
+                      Capital, San Juan - Argentina
                     </p>
                   </div>
                 </div>
@@ -94,21 +96,27 @@ export default function ContactoPage() {
 
             <Card>
               <CardHeader>
-                <CardTitle>Horario de Atención</CardTitle>
+                <CardTitle className="flex items-center gap-2">
+                  <Clock className="h-5 w-5" />
+                  Horarios de Atención
+                </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Lunes - Viernes</span>
-                    <span className="font-medium">9:00 AM - 6:00 PM</span>
+                <div className="space-y-3 text-sm">
+                  <div className="flex justify-between border-b pb-2">
+                    <span className="text-muted-foreground">Lunes</span>
+                    <span className="font-medium">08:00 am — 12:00 pm</span>
+                  </div>
+                  <div className="flex justify-between border-b pb-2">
+                    <span className="text-muted-foreground">Miércoles</span>
+                    <span className="font-medium">15:00 pm — 20:00 pm</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Sábado</span>
-                    <span className="font-medium">10:00 AM - 2:00 PM</span>
+                    <span className="text-muted-foreground">Viernes</span>
+                    <span className="font-medium">08:00 am — 12:00 pm</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Domingo</span>
-                    <span className="font-medium">Cerrado</span>
+                  <div className="mt-4 text-xs text-muted-foreground text-center bg-muted p-2 rounded">
+                    * Martes, Jueves y Fines de Semana cerrado
                   </div>
                 </div>
               </CardContent>
