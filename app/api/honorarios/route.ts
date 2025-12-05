@@ -40,7 +40,7 @@ export async function GET() {
         version: nomenclador.version,
         ...(nomenclador.data as any)
       },
-      areas: areas.reduce((acc, area) => {
+      areas: areas.reduce<Record<string, any>>((acc, area) => {
         // Agrupar actividades por subsección
         const actividadesPorSubseccion: Record<string, any> = {}
 

@@ -52,7 +52,7 @@ async function main() {
 
   // Crear áreas y actividades
   let orden = 0
-  for (const [codigo, areaData] of Object.entries(honorariosData.areas)) {
+  for (const [codigo, areaData] of Object.entries(honorariosData.areas as Record<string, any>)) {
     console.log(`Creando área: ${areaData.nombre}`)
 
     const area = await prisma.honorariosArea.create({
@@ -70,7 +70,7 @@ async function main() {
 
     // Procesar actividades directas
     if ('actividades' in areaData && areaData.actividades) {
-      for (const [actCodigo, actividad] of Object.entries(areaData.actividades)) {
+      for (const [actCodigo, actividad] of Object.entries(areaData.actividades as Record<string, any>)) {
         await prisma.honorariosActividad.create({
           data: {
             areaId: area.id,
@@ -93,9 +93,9 @@ async function main() {
 
     // Procesar subsecciones (para áreas complejas)
     if ('subsecciones' in areaData && areaData.subsecciones) {
-      for (const [subCodigo, subseccion] of Object.entries(areaData.subsecciones)) {
+      for (const [subCodigo, subseccion] of Object.entries(areaData.subsecciones as Record<string, any>)) {
         if (subseccion.actividades) {
-          for (const [actCodigo, actividad] of Object.entries(subseccion.actividades)) {
+          for (const [actCodigo, actividad] of Object.entries(subseccion.actividades as Record<string, any>)) {
             await prisma.honorariosActividad.create({
               data: {
                 areaId: area.id,
@@ -120,7 +120,7 @@ async function main() {
 
     // Procesar gestion_servicios (para instituciones_privadas)
     if ('gestion_servicios' in areaData && areaData.gestion_servicios) {
-      for (const [actCodigo, actividad] of Object.entries(areaData.gestion_servicios)) {
+      for (const [actCodigo, actividad] of Object.entries(areaData.gestion_servicios as Record<string, any>)) {
         await prisma.honorariosActividad.create({
           data: {
             areaId: area.id,

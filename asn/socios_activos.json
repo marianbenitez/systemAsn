@@ -1,0 +1,465 @@
+{
+  "estado": "activo",
+  "socios": [
+    {
+      "nombre": "ARANDA GRACIELA",
+      "dni": "10926595",
+      "matricula": 4
+    },
+    {
+      "nombre": "BALMACEDA YANINA",
+      "dni": "23393417",
+      "matricula": 223
+    },
+    {
+      "nombre": "BAZZANI MAGDALENA",
+      "dni": "29621298",
+      "matricula": 172
+    },
+    {
+      "nombre": "BUSTOS LUENGO ERICA",
+      "dni": "30688447",
+      "matricula": 273
+    },
+    {
+      "nombre": "CAÑAMERO MACARENA(P)",
+      "dni": "31454799",
+      "matricula": 205
+    },
+    {
+      "nombre": "CARMONA LAURA",
+      "dni": "31871085",
+      "matricula": 230
+    },
+    {
+      "nombre": "COTILLA MACARENA",
+      "dni": "33614200",
+      "matricula": 277
+    },
+    {
+      "nombre": "FUNES JESICA",
+      "dni": "33234076",
+      "matricula": 298
+    },
+    {
+      "nombre": "GONZALEZ NATALIA",
+      "dni": "29176370",
+      "matricula": 180
+    },
+    {
+      "nombre": "LAMATTA OLGA",
+      "dni": "94103269",
+      "matricula": 291
+    },
+    {
+      "nombre": "MANZANO MARIA EMILIA",
+      "dni": "28843366",
+      "matricula": 121
+    },
+    {
+      "nombre": "MARTINEZ PUERTAS NOELIA",
+      "dni": "27784664",
+      "matricula": 59
+    },
+    {
+      "nombre": "NIEVAS MARIA SILVINA",
+      "dni": "33095003",
+      "matricula": 282
+    },
+    {
+      "nombre": "RODRIGUEZ PAOLA",
+      "dni": "29345544",
+      "matricula": 157
+    },
+    {
+      "nombre": "RODIGUEZ YANINA L",
+      "dni": "25938767",
+      "matricula": 144
+    },
+    {
+      "nombre": "RODUEN MARIA BELEN(P)",
+      "dni": "32806313",
+      "matricula": 269
+    },
+    {
+      "nombre": "SARDIÑA ANDREA",
+      "dni": "34697799",
+      "matricula": 338
+    },
+    {
+      "nombre": "BELTRAN ROMINA",
+      "dni": "33058697",
+      "matricula": 303
+    },
+    {
+      "nombre": "PIN NORA",
+      "dni": "12900454",
+      "matricula": 355
+    },
+    {
+      "nombre": "PAGANO MARIA MARTA(P)",
+      "dni": "18083780",
+      "matricula": 63
+    },
+    {
+      "nombre": "FIGUEROA ANDREA B",
+      "dni": "32768435",
+      "matricula": 386
+    },
+    {
+      "nombre": "MUREDDU MARIA LUCIANA",
+      "dni": "29888896",
+      "matricula": 191
+    },
+    {
+      "nombre": "GARCIA SEGADA SILVINA(P)",
+      "dni": "32808246",
+      "matricula": 191
+    },
+    {
+      "nombre": "FERNANDEZ ANA PAOLA",
+      "dni": "35923356",
+      "matricula": 389
+    },
+    {
+      "nombre": "CAMARGO NATALIA",
+      "dni": "29176171",
+      "matricula": 241
+    },
+    {
+      "nombre": "GONZALEZ VILA GABRIELA",
+      "dni": "32878385",
+      "matricula": 279
+    },
+    {
+      "nombre": "PUGLIESE MARIANA",
+      "dni": "36032025",
+      "matricula": 501
+    },
+    {
+      "nombre": "GUTIERREZ ROLDAN CARLA(P)",
+      "dni": "33766592",
+      "matricula": 375
+    },
+    {
+      "nombre": "MONTIVEROS GABRIELA(P)",
+      "dni": "34100678",
+      "matricula": 357
+    },
+    {
+      "nombre": "ZUNINO LUCIANA (C)",
+      "dni": "27922973",
+      "matricula": 360
+    },
+    {
+      "nombre": "OLMOS RINALDI ELIANA (P)",
+      "dni": "33234035",
+      "matricula": 396
+    },
+    {
+      "nombre": "SUERO GODOY MAYRA",
+      "dni": "32033899",
+      "matricula": 402
+    },
+    {
+      "nombre": "MORINO FLORENCIA(P)",
+      "dni": "37742219",
+      "matricula": 539
+    },
+    {
+      "nombre": "DE LA TORRE ELY (P)",
+      "dni": "34916578",
+      "matricula": 507
+    },
+    {
+      "nombre": "MATTAR VANINA (P)",
+      "dni": "37742733",
+      "matricula": 538
+    },
+    {
+      "nombre": "RUIZ BARRIO ROMINA JANET",
+      "dni": "34062423",
+      "matricula": 548
+    },
+    {
+      "nombre": "LACIAR YORNET, SABRINA",
+      "dni": "37506415",
+      "matricula": 551
+    },
+    {
+      "nombre": "BORDON MARIA GABRIELA",
+      "dni": "29481520",
+      "matricula": 361
+    },
+    {
+      "nombre": "MANRIQUE , MARIELA",
+      "dni": "26962981",
+      "matricula": 113
+    },
+    {
+      "nombre": "PELLICE , CECILIA",
+      "dni": "29358234",
+      "matricula": 169
+    },
+    {
+      "nombre": "ALVAREZ, MARIA GABRIELA",
+      "dni": "27784754",
+      "matricula": 84
+    },
+    {
+      "nombre": "RODRIGUEZ LEOZ, ANA LAURA (P)",
+      "dni": "29264338",
+      "matricula": 287
+    },
+    {
+      "nombre": "MUGAS, YANINA VANESA",
+      "dni": "27043142",
+      "matricula": 118
+    },
+    {
+      "nombre": "GARCIA,IRIS (P)",
+      "dni": "30071474",
+      "matricula": 547
+    },
+    {
+      "nombre": "LOPEZ ,RITA",
+      "dni": "30658792",
+      "matricula": 295
+    },
+    {
+      "nombre": "COSTA,ANA",
+      "dni": "36424492",
+      "matricula": 582
+    },
+    {
+      "nombre": "RODRIGUEZ MARTINEZ,ANA PAULA",
+      "dni": "29358289",
+      "matricula": 162
+    },
+    {
+      "nombre": "OLIVER CASTILLO, MARIA JIMENA",
+      "dni": "39525122",
+      "matricula": 593
+    },
+    {
+      "nombre": "GALLARDO, MARIA VALERIA",
+      "dni": "27350294",
+      "matricula": 42
+    },
+    {
+      "nombre": "BOLADO MARIN, MARIA GIMENA",
+      "dni": "35851022",
+      "matricula": 585
+    },
+    {
+      "nombre": "HIERREZUELO, BELÉN",
+      "dni": "34657166",
+      "matricula": 334
+    },
+    {
+      "nombre": "CABALLERO. MARIA VICTORIA",
+      "dni": "37742806",
+      "matricula": 594
+    },
+    {
+      "nombre": "SANCASSANI, NOELIA",
+      "dni": "38078566",
+      "matricula": 604
+    },
+    {
+      "nombre": "DI LORENZO, MICAELA",
+      "dni": "39182450",
+      "matricula": 600
+    },
+    {
+      "nombre": "CASTRO, MARIANELA",
+      "dni": "39009761",
+      "matricula": 599
+    },
+    {
+      "nombre": "QUIROGA,PAOLA",
+      "dni": "35851582",
+      "matricula": 607
+    },
+    {
+      "nombre": "VICTORIA IGUALADA",
+      "dni": "29621228",
+      "matricula": 166
+    },
+    {
+      "nombre": "RIPOLL GUADALUPE",
+      "dni": "29621435",
+      "matricula": 312
+    },
+    {
+      "nombre": "GUILLEN VALERIA SOLEDAD",
+      "dni": "39653317",
+      "matricula": 613
+    },
+    {
+      "nombre": "MARTIN ACOSTA MARIA CELESTE",
+      "dni": "39652402",
+      "matricula": 627
+    },
+    {
+      "nombre": "CHIRINO CASTRO M FERNANDA",
+      "dni": "39792991",
+      "matricula": 619
+    },
+    {
+      "nombre": "CONTRERAS CAROLINA ANDREA",
+      "dni": "39936969",
+      "matricula": 638
+    },
+    {
+      "nombre": "MENDOZA MARIA LAURA",
+      "dni": "28786238",
+      "matricula": 215
+    },
+    {
+      "nombre": "PENNICE EVELIA BELEN",
+      "dni": "35508272",
+      "matricula": 576
+    },
+    {
+      "nombre": "LOZANO VALERIA IVANA",
+      "dni": "34059956",
+      "matricula": 318
+    },
+    {
+      "nombre": "GARCIAS SIREROL, MARIANA PAULA (P)",
+      "dni": "32808287",
+      "matricula": 252
+    },
+    {
+      "nombre": "FLORES BALMACEDA MARIA CARLA",
+      "dni": "40367650",
+      "matricula": 640
+    },
+    {
+      "nombre": "VIDELA, MICAELA YAMILA",
+      "dni": "40368790",
+      "matricula": 648
+    },
+    {
+      "nombre": "MORENO, MARIA LUJAN",
+      "dni": "40388481",
+      "matricula": 637
+    },
+    {
+      "nombre": "LARA MALDONADO ROMINA DEL VALLE",
+      "dni": "31247882",
+      "matricula": 293
+    },
+    {
+      "nombre": "GONZALEZ VANESA ALEJANDRA",
+      "dni": "31642976",
+      "matricula": 247
+    },
+    {
+      "nombre": "ROJAS FLORES, CARINA",
+      "dni": "25649158",
+      "matricula": 77
+    },
+    {
+      "nombre": "URIZAR ELENA GRACIELA",
+      "dni": "22291616",
+      "matricula": 24
+    },
+    {
+      "nombre": "ALVAREZ DIAZ FLORENCIA BELEN",
+      "dni": "41054586",
+      "matricula": 616
+    },
+    {
+      "nombre": "QUINTERO JULIETA PAOLA",
+      "dni": "32140202",
+      "matricula": 212
+    },
+    {
+      "nombre": "FERNANDEZ, DEBORA",
+      "dni": "33100067",
+      "matricula": 657
+    },
+    {
+      "nombre": "ZUNGRE, VIVIANA RUTH",
+      "dni": "22970786",
+      "matricula": 30
+    },
+    {
+      "nombre": "TAY, JULIETA ROMINA",
+      "dni": "30656507",
+      "matricula": 641
+    },
+    {
+      "nombre": "QUIROGA, CAROLINA INES",
+      "dni": "27527890",
+      "matricula": 87
+    },
+    {
+      "nombre": "ZEBALLOS SORIA MARIA VICTORIA",
+      "dni": "43157685",
+      "matricula": 665
+    },
+    {
+      "nombre": "ALMADA AGUSTINA GIMENA",
+      "dni": "39183252",
+      "matricula": 629
+    },
+    {
+      "nombre": "MOSCHENI PAULA GIMENA",
+      "dni": "43078924",
+      "matricula": 672
+    },
+    {
+      "nombre": "MACCIO YANINA VERONICA",
+      "dni": "23486800",
+      "matricula": 35
+    },
+    {
+      "nombre": "RENGEL MARIA SILVINA",
+      "dni": "25666758",
+      "matricula": null
+    },
+    {
+      "nombre": "SANCHEZ TARABAY ARABELA ROCIO",
+      "dni": "42184654",
+      "matricula": 659
+    },
+    {
+      "nombre": "HERRERA HECTOR HORACIO",
+      "dni": "35510475",
+      "matricula": 409
+    },
+    {
+      "nombre": "DELGADO MASCIADRI ZAHIRA LEONELA",
+      "dni": "42235039",
+      "matricula": 676
+    },
+    {
+      "nombre": "GONZALEZ PARRA MARIA VICTORIA",
+      "dni": "42188358",
+      "matricula": 671
+    },
+    {
+      "nombre": "ALEGRE LAURA SUSANA",
+      "dni": "27574430",
+      "matricula": 88
+    },
+    {
+      "nombre": "NOTARIO LAURA CRISTINA",
+      "dni": "27639452",
+      "matricula": 57
+    },
+    {
+      "nombre": "ESTRADA BRAVO GUADALUPE",
+      "dni": "43763302",
+      "matricula": 685
+    },
+    {
+      "nombre": "MARTINEZ CAMISAY PRISCILA",
+      "dni": "44018923",
+      "matricula": 684
+    }
+  ]
+}

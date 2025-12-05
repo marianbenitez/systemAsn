@@ -6,8 +6,9 @@ import { prisma } from '@/lib/prisma'
 // PUT - Actualizar un área
 export async function PUT(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   try {
     const session = await getServerSession(authOptions)
 
@@ -28,7 +29,7 @@ export async function PUT(
     if (orden !== undefined) updateData.orden = orden
 
     const area = await prisma.honorariosArea.update({
-      where: { id: params.id },
+      where: { id },
       data: updateData
     })
 

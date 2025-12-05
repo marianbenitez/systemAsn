@@ -6,8 +6,9 @@ import { prisma } from '@/lib/prisma'
 // PUT - Actualizar una actividad específica
 export async function PUT(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   try {
     const session = await getServerSession(authOptions)
 
@@ -67,7 +68,7 @@ export async function PUT(
     if (montoMensualEstimativo !== undefined && unidadesAsmenut === undefined) updateData.montoMensualEstimativo = montoMensualEstimativo
 
     const actividad = await prisma.honorariosActividad.update({
-      where: { id: params.id },
+      where: { id },
       data: updateData
     })
 
@@ -84,8 +85,9 @@ export async function PUT(
 // DELETE - Desactivar una actividad (soft delete)
 export async function DELETE(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   try {
     const session = await getServerSession(authOptions)
 
@@ -94,7 +96,7 @@ export async function DELETE(
     }
 
     const actividad = await prisma.honorariosActividad.update({
-      where: { id: params.id },
+      where: { id },
       data: {
         activo: false,
         updatedAt: new Date()

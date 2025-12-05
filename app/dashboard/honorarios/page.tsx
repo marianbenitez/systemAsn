@@ -425,7 +425,7 @@ export default function HonorariosPage() {
         <CardContent>
           <Tabs defaultValue={Object.keys(areas)[0]} className="w-full" onValueChange={(value) => {
             // Encontrar el areaId correspondiente al código
-            const area = Object.entries(areas).find(([codigo]) => codigo === value)
+            const area = Object.entries(areas as Record<string, any>).find(([codigo]) => codigo === value)
             if (area) {
               setSelectedAreaId(area[1]._id)
             }
